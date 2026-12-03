@@ -76,19 +76,41 @@ jobs:
         working-directory: ${{ steps.plugin.outputs.dir }}
         run: npm pack --dry-run
 
+      # The first version of every plugin is published by hand, so its Release
+      # must not turn into a failed duplicate publish.
+      - name: Check whether this version is already on npm
+        id: existing
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: |
+          set -euo pipefail
+          if npm view "${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}" version > /dev/null 2>&1; then
+            echo 'present=true' >> "$GITHUB_OUTPUT"
+            echo "${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }} is already published; skipping the publish step."
+          else
+            echo 'present=false' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to npm
+        if: steps.existing.outputs.present == 'false'
         working-directory: ${{ steps.plugin.outputs.dir }}
         run: npm publish --access public --provenance
 
       - name: Confirm the published version
+        if: steps.existing.outputs.present == 'false'
         working-directory: ${{ steps.plugin.outputs.dir }}
         run: npm view "${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}" version
 
       - name: Summarize
         run: |
           {
-            echo "### Published ${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}"
-            echo
+            if [ "${{ steps.existing.outputs.present }}" = "true" ]; then
+              echo "### ${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }} was already on npm"
+              echo
+              echo "Nothing was published. This is the expected outcome for a version released by hand."
+            else
+              echo "### Published ${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}"
+              echo
+              echo "- Package: https://www.npmjs.com/package/${{ steps.plugin.outputs.name }}/v/${{ steps.plugin.outputs.version }}"
+            fi
             echo "- Release: ${{ github.event.release.html_url }}"
-            echo "- Package: https://www.npmjs.com/package/${{ steps.plugin.outputs.name }}/v/${{ steps.plugin.outputs.version }}"
           } >> "$GITHUB_STEP_SUMMARY"
