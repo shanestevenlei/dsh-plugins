@@ -1,0 +1,94 @@
+name: Publish plugin to npm
+
+# One workflow for every plugin in this repository.
+# 一个 GitHub Release 发布一个插件：标签形如 <plugin-name>@<version>。
+# Publishing the release (not pushing the tag, not saving a draft) is what starts this run.
+# 只有发布 Release 才会触发；推送标签或保存草稿都不会。
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing uses OIDC instead of a stored token.
+
+jobs:
+  publish:
+    name: ${{ github.event.release.tag_name }}
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the released commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # registry-url is intentionally omitted: writing an empty _authToken to .npmrc
+          # breaks the OIDC exchange used by trusted publishing. npm defaults to npmjs.org.
+          cache: pnpm
+          cache-dependency-path: plugins/*/pnpm-lock.yaml
+
+      - name: Require npm 11.5.1 or newer
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          node -e '
+            const [major, minor, patch] = process.argv[1].split("-")[0].split(".").map(Number);
+            if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) {
+              console.error(`npm ${process.argv[1]} is too old for trusted publishing; 11.5.1 or newer is required.`);
+              process.exit(1);
+            }
+          ' "$(npm --version)"
+
+      - name: Resolve the plugin package
+        id: plugin
+        run: node scripts/resolve-plugin.mjs "${{ github.event.release.tag_name }}"
+
+      - name: Install dependencies
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: pnpm run build
+
+      - name: Test
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: pnpm test
+
+      - name: Inspect the package contents
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: npm pack --dry-run
+
+      - name: Publish to npm
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: npm publish --access public --provenance
+
+      - name: Confirm the published version
+        working-directory: ${{ steps.plugin.outputs.dir }}
+        run: npm view "${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}" version
+
+      - name: Summarize
+        run: |
+          {
+            echo "### Published ${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}"
+            echo
+            echo "- Release: ${{ github.event.release.html_url }}"
+            echo "- Package: https://www.npmjs.com/package/${{ steps.plugin.outputs.name }}/v/${{ steps.plugin.outputs.version }}"
+          } >> "$GITHUB_STEP_SUMMARY"
