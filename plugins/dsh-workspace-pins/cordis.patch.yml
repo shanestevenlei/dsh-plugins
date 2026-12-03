@@ -1,0 +1,6 @@
+# Registers the plugin in the Host loader configuration. Its client bundle
+# adds the workspace context-menu action and keeps pinned workspaces at the
+# front of the Host registry order.
+- insert:
+    - id: dsh-workspace-pins
+      name: dsh-workspace-pins

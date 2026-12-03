@@ -1,0 +1,56 @@
+{
+  "name": "dsh-workspace-pins",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanestevenlei/dsh-plugins.git",
+    "directory": "plugins/dsh-workspace-pins"
+  },
+  "description": "Pin DeepSeek Harness workspaces to the top of the native sidebar list.",
+  "main": "index.js",
+  "icon": "assets/icon.png",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && terser index.js --module --compress --mangle --output index.js && node bundle-client.mjs",
+    "test": "node --test smoke.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "terser": "5.51.4",
+    "typescript": "6.0.3"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "locale/*.json",
+    "assets/icon.png",
+    "assets/workspace-pins.png",
+    "assets/workspace-pins.en.png"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}

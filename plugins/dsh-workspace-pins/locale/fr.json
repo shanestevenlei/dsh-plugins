@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Épinglage des espaces de travail",
+    "description": "Épingle les espaces de travail fréquents en haut de leur groupe dans la barre latérale et les signale par une punaise."
+  },
+  "messages": {
+    "pin": "Épingler « {name} »",
+    "unpin": "Désépingler « {name} »",
+    "pinned": "Épinglé",
+    "failure": "Impossible de synchroniser l’ordre des espaces de travail épinglés"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "Workspace pins",
+    "description": "Pin frequently used workspaces to the top of their group in the sidebar and mark them with a pushpin.",
+    "detail": "README.en.md"
+  },
+  "messages": {
+    "pin": "Pin “{name}”",
+    "unpin": "Unpin “{name}”",
+    "pinned": "Pinned",
+    "failure": "Could not sync pinned workspace order"
+  }
+}

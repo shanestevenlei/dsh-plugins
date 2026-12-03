@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Fixar espaços de trabalho",
+    "description": "Fixa os espaços de trabalho mais usados no topo do grupo na barra lateral e os marca com um alfinete."
+  },
+  "messages": {
+    "pin": "Fixar “{name}”",
+    "unpin": "Desafixar “{name}”",
+    "pinned": "Fixado",
+    "failure": "Não foi possível sincronizar a ordem dos espaços de trabalho fixados"
+  }
+}

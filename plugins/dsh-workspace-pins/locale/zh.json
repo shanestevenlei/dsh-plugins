@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "工作区置顶",
+    "description": "将常用工作区固定在左侧栏同级列表顶部，并显示图钉。"
+  },
+  "messages": {
+    "pin": "置顶「{name}」",
+    "unpin": "取消置顶「{name}」",
+    "pinned": "已置顶",
+    "failure": "同步工作区置顶顺序失败"
+  }
+}

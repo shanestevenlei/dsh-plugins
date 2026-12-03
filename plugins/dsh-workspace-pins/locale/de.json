@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Arbeitsbereiche anheften",
+    "description": "Heftet häufig genutzte Arbeitsbereiche oben in ihrer Gruppe in der Seitenleiste an und markiert sie mit einer Stecknadel."
+  },
+  "messages": {
+    "pin": "„{name}“ anheften",
+    "unpin": "„{name}“ lösen",
+    "pinned": "Angeheftet",
+    "failure": "Die Reihenfolge angehefteter Arbeitsbereiche konnte nicht synchronisiert werden"
+  }
+}

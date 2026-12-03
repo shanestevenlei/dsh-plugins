@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Fijar espacios de trabajo",
+    "description": "Fija los espacios de trabajo frecuentes al principio de su grupo en la barra lateral y los marca con una chincheta."
+  },
+  "messages": {
+    "pin": "Fijar «{name}»",
+    "unpin": "Desfijar «{name}»",
+    "pinned": "Fijado",
+    "failure": "No se pudo sincronizar el orden de los espacios de trabajo fijados"
+  }
+}
