@@ -1,0 +1,47 @@
+name: Bug report / 问题反馈
+description: Report an installation, loading, or behavior problem / 反馈安装、加载或使用问题
+labels: [bug]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin / 插件
+      description: Enter the package name, or use `repository` for a repository-wide issue. / 请填写插件包名，仓库级问题填 `repository`。
+      placeholder: dsh-workspace-pins
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: DSH profile / DSH 运行环境
+      options:
+        - Desktop / 桌面版
+        - Web / 网页版
+        - Both / 两者均复现
+        - Other or unknown / 其他或未知
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / 版本
+      description: Include the plugin version or commit, DSH version, and OS. For Web issues, include the browser if relevant. / 请填写插件版本或提交、DSH 版本和操作系统。网页端问题可补充浏览器。
+      placeholder: 'dsh-workspace-pins@0.1.0, DSH <version>, macOS <version>'
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the install method or command if the issue involves installation or loading. / 涉及安装或加载时，请附上安装方式或命令。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior / 预期行为与实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or logs / 截图或日志
+      description: Remove tokens, private paths, and other personal details before sharing. / 分享前请去除令牌、私有路径等个人信息。

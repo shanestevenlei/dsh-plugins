@@ -1,0 +1,26 @@
+name: Feature request / 功能建议
+description: Suggest an improvement or a new DSH plugin / 建议改进现有插件或新增 DSH 插件
+labels: [enhancement]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin or area / 插件或范围
+      description: Enter a package name, `new plugin`, or `repository`. / 请填写插件包名、「新插件」或「仓库」。
+      placeholder: dsh-workspace-pins
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case / 使用场景
+      description: What are you trying to do in DSH, and where do you get stuck? / 你希望在 DSH 里完成什么？目前卡在哪一步？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Requested behavior / 希望实现的行为
+      description: Describe how it should work. Mention Desktop or Web if it matters. / 请描述希望的用法。如果有平台差异，请注明桌面版或网页版。
+    validations:
+      required: true

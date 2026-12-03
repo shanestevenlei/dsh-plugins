@@ -1,0 +1,10 @@
+changelog:
+  categories:
+    - title: Fixes / 修复
+      labels: [bug]
+    - title: Features / 功能
+      labels: [enhancement]
+    - title: Documentation / 文档
+      labels: [documentation]
+    - title: Other changes / 其他变更
+      labels: ['*']
