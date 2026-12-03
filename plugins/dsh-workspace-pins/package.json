@@ -8,6 +8,10 @@
     "directory": "plugins/dsh-workspace-pins"
   },
   "description": "Pin DeepSeek Harness workspaces to the top of the native sidebar list.",
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
   "main": "index.js",
   "icon": "assets/icon.png",
   "scripts": {
@@ -41,11 +45,13 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
+    "engines": {
+      "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    },
     "client": {
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-locale"
       ]
     }

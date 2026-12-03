@@ -10,6 +10,24 @@ import { runInNewContext } from 'node:vm'
 
 let registration
 let markerStyle
+let legacyButton
+const listeners = new Map()
+const document = {
+  createElement(tag) {
+    return {
+      style: {},
+      addEventListener(type, callback) { this[type] = callback },
+      remove() { if (tag === 'button' && legacyButton === this) legacyButton = undefined },
+      focus() {},
+      getBoundingClientRect() { return { width: 100, height: 30 } },
+    }
+  },
+  head: { append(style) { markerStyle = style } },
+  body: { append(button) { legacyButton = button } },
+  documentElement: { clientWidth: 800, clientHeight: 600 },
+  addEventListener(type, callback) { listeners.set(type, callback) },
+  removeEventListener(type, callback) { if (listeners.get(type) === callback) listeners.delete(type) },
+}
 const storage = new Map()
 const localStorage = {
   getItem: k => (storage.has(k) ? storage.get(k) : null),
@@ -22,7 +40,7 @@ const artifact = new URL(manifest.exports['./client'], import.meta.url)
 runInNewContext(readFileSync(artifact, 'utf8'), {
   window: { __ModuleLoader__: { load(entry) { registration = entry } } },
   localStorage,
-  document: { createElement: () => ({ remove() {} }), head: { append(style) { markerStyle = style } } },
+  document,
   CSS: { escape: value => value },
 }, { filename: artifact.pathname })
 assert.equal(registration.id, manifest.name)
@@ -61,7 +79,7 @@ function makeWorkspaces(ids) {
   }
 }
 
-function makeContext(workspaces) {
+function makeContext(workspaces, { nativeMenu = true } = {}) {
   const registrations = []
   const listeners = new Set()
   const dictionaries = new Map()
@@ -96,11 +114,63 @@ function makeContext(workspaces) {
         return () => { registrations.splice(registrations.indexOf(input), 1) }
       },
     },
+    inject(services, callback) { if (nativeMenu) callback(this) },
     effect(callback) { return callback() },
   }
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+
+test('an older sidebar supports pinning through the workspace row context menu', async () => {
+  storage.clear()
+  const workspaces = makeWorkspaces(['a', 'b'])
+  apply(makeContext(workspaces, { nativeMenu: false }))
+  const row = { getAttribute: () => 'workspace:b' }
+  const rightClick = () => listeners.get('contextmenu')?.({
+    target: { closest: () => row },
+    clientX: 20,
+    clientY: 30,
+    preventDefault() {},
+  })
+
+  rightClick()
+  assert.match(legacyButton?.textContent ?? '', /置顶/)
+  legacyButton.click()
+  await settle()
+  assert.deepEqual(workspaces.order(), ['b', 'a'])
+  assert.equal(legacyButton, undefined)
+
+  rightClick()
+  assert.match(legacyButton?.textContent ?? '', /取消置顶/)
+  legacyButton.click()
+  await settle()
+  workspaces.prepend('new')
+  await settle()
+  assert.deepEqual(workspaces.order(), ['new', 'b', 'a'])
+})
+
+test('the native menu takes precedence when its service starts', () => {
+  storage.clear()
+  const ctx = makeContext(makeWorkspaces(['a']))
+  let startNativeMenu
+  ctx.inject = (_services, applyMenu) => { startNativeMenu = () => applyMenu(ctx) }
+  apply(ctx)
+  const rightClick = () => listeners.get('contextmenu')?.({
+    target: { closest: () => ({ getAttribute: () => 'workspace:a' }) },
+    clientX: 20,
+    clientY: 30,
+    preventDefault() {},
+  })
+
+  rightClick()
+  assert.ok(legacyButton)
+  startNativeMenu()
+  assert.equal(legacyButton, undefined)
+  rightClick()
+  assert.equal(legacyButton, undefined)
+  const [nativeMenu] = ctx.registrations
+  assert.match(nativeMenu.resolve({ workspaceId: 'a', displayTitle: 'a' })[0].label, /置顶/)
+})
 
 test('pinned workspace moves to the head of the registry order', async () => {
   storage.clear()
@@ -205,5 +275,5 @@ test('the browser bundle registers all eight JSON message dictionaries', () => {
 
 test('plugin declares its service dependencies', () => {
   assert.equal(name, 'dsh-workspace-pins')
-  assert.deepEqual(Array.from(inject), ['contextMenus', 'workspaces', 'locale'])
+  assert.deepEqual(Array.from(inject), ['workspaces', 'locale'])
 })
