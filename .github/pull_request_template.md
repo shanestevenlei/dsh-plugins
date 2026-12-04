@@ -3,6 +3,13 @@
 <!-- List the affected plugin packages or the repository files. Briefly describe the change and why it is needed.
 列出受影响的插件包或仓库文件，简述改了什么、为什么改。 -->
 
+## Commits / 提交
+
+<!-- Use `type(scope): summary` for new commits and squash commits. Example: `fix(panel-grid): preserve the saved column count`. Keep the header within 72 characters. Run `pnpm install --frozen-lockfile` at the repository root to enable the local Commitlint hook.
+新提交和 squash 合并后的标题使用 `type(scope): summary`，例如 `fix(panel-grid): preserve the saved column count`。标题最长 72 个字符。在仓库根目录运行 `pnpm install --frozen-lockfile` 启用本地 Commitlint 校验。 -->
+
+- [ ] Each package version bump has its own release commit, if applicable. / 如涉及升版，每个包的版本变更各有一条独立发版提交。
+
 ## Related issues / 关联 Issue
 
 <!-- Use `Closes #123` when this PR resolves an issue. / 如果这个 PR 解决了某个 Issue，可写 `Closes #123`。 -->

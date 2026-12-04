@@ -6,7 +6,8 @@ Create one GitHub Release per plugin version. Copy the sections below into the r
 
 Title / 标题: <plugin-name> v<version>
 Tag / 标签: <plugin-name>@<version> (for example / 例如 dsh-workspace-pins@0.1.0)
-Use the commit that supplies the npm package. / 标签指向用于发布 npm 包的提交。
+Commit the version bump separately as `chore(release): <package> <version>` and point the tag at that commit.
+每个包单独提交版本变更，标题为 `chore(release): <包名> <版本>`，再让标签指向这条提交。
 For generated notes, select the previous tag for this plugin and review the PR list for unrelated changes.
 使用自动生成说明时，请选择同一插件的上一版标签，并检查 PR 列表是否包含其他插件的变更。
 Add an installation command only after confirming that this version is available through that channel.
