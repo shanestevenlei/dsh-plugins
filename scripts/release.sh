@@ -5,6 +5,7 @@
 #   scripts/release.sh <package-name>            # create a draft release and stop
 #   scripts/release.sh <package-name> --publish  # create the release and publish it now
 #   scripts/release.sh <package-name> --dry-run  # check and pack without creating a release
+#   scripts/release.sh <package-name> --target <rev>  # release an earlier commit, for one bump per package
 #
 # The version comes from plugins/<package-name>/package.json or
 # packages/<package-name>/package.json. Nothing here publishes to npm directly;
@@ -17,6 +18,7 @@ cd "$ROOT"
 PACKAGE=''
 PUBLISH=false
 DRY_RUN=false
+TARGET=''
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -29,7 +31,7 @@ run() {
 }
 
 usage() {
-  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
@@ -37,6 +39,7 @@ for arg in "$@"; do
   case "$arg" in
     --publish) PUBLISH=true ;;
     --dry-run) DRY_RUN=true ;;
+    --target) [ -n "${2:-}" ] || die "--target needs a commit"; TARGET="$2"; shift ;;
     -h|--help) usage 0 ;;
     -*) die "Unknown option: $arg" ;;
     *) [ -z "$PACKAGE" ] || die "Unexpected argument: $arg"; PACKAGE="$arg" ;;
@@ -45,18 +48,25 @@ done
 
 [ -n "$PACKAGE" ] || usage 1
 
-manifest_field() {
-  node -e 'const fs=require("fs");const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.stdout.write(String(m[process.argv[2]] ?? ""))' "$1" "$2"
-}
-
 PACKAGE_DIR=''
 for candidate in "plugins/$PACKAGE" "packages/$PACKAGE"; do
   if [ -f "$candidate/package.json" ]; then PACKAGE_DIR="$candidate"; break; fi
 done
 [ -n "$PACKAGE_DIR" ] || die "No package.json for \"$PACKAGE\". List packages with: ls plugins packages"
 
-NAME=$(manifest_field "$PACKAGE_DIR/package.json" name)
-VERSION=$(manifest_field "$PACKAGE_DIR/package.json" version)
+if [ -n "$TARGET" ]; then
+  RELEASE_COMMIT=$(git rev-parse --verify --quiet "$TARGET^{commit}") || die "Unknown commit: $TARGET"
+else
+  RELEASE_COMMIT=$(git rev-parse HEAD)
+fi
+
+manifest_at() {
+  git show "$RELEASE_COMMIT:$PACKAGE_DIR/package.json" \
+    | node -e 'const m=JSON.parse(require("fs").readFileSync(0,"utf8"));process.stdout.write(String(m[process.argv[1]] ?? ""))' "$1"
+}
+
+NAME=$(manifest_at name)
+VERSION=$(manifest_at version)
 [ -n "$NAME" ] || die "$PACKAGE_DIR/package.json has no name"
 [ -n "$VERSION" ] || die "$PACKAGE_DIR/package.json has no version"
 [ "$NAME" = "$PACKAGE" ] || die "$PACKAGE_DIR/package.json is named \"$NAME\"; run the script with that name."
@@ -68,6 +78,7 @@ say "Package: $NAME"
 say "Version: $VERSION"
 say "Tag:     $TAG"
 say "Branch:  $BRANCH"
+say "Commit:  $RELEASE_COMMIT"
 say ''
 
 say 'Checking the working tree and the remote'
@@ -82,11 +93,32 @@ say "  repository is $REPO"
 git fetch --quiet --tags origin
 REMOTE_HEAD=$(git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" || true)
 [ -n "$REMOTE_HEAD" ] || die "origin/$BRANCH does not exist. Push the branch first."
-[ "$REMOTE_HEAD" = "$(git rev-parse HEAD)" ] || die "origin/$BRANCH is not at this commit. Push first: git push origin $BRANCH"
-say "  origin/$BRANCH matches HEAD"
+git merge-base --is-ancestor "$RELEASE_COMMIT" "refs/remotes/origin/$BRANCH" \
+  || die "Commit $RELEASE_COMMIT is not on origin/$BRANCH. Push it first."
+say "  $RELEASE_COMMIT is on origin/$BRANCH"
 [ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || die "Tag $TAG already exists on origin."
 [ ! -e ".git/refs/tags/$TAG" ] || die "Tag $TAG already exists locally."
 say "  tag $TAG is new"
+
+say ''
+say 'Checking the release commit'
+[ -n "$(git ls-tree --name-only "$RELEASE_COMMIT" -- "$PACKAGE_DIR")" ] || die "$PACKAGE_DIR does not exist at $RELEASE_COMMIT."
+RELEASE_SUBJECT="chore(release): $NAME $VERSION"
+SUBJECT=$(git log -1 --format=%s "$RELEASE_COMMIT")
+if [ "$SUBJECT" != "$RELEASE_SUBJECT" ]; then
+  printf 'ERROR: %s is "%s".\n' "${RELEASE_COMMIT:0:7}" "$SUBJECT" >&2
+  printf 'The version bump is a commit of its own, and the tag points at it:\n' >&2
+  printf "  git commit --only %s -m '%s'\n" "$PACKAGE_DIR/package.json" "$RELEASE_SUBJECT" >&2
+  exit 1
+fi
+CHANGED=$(git show --name-only --format= "$RELEASE_COMMIT")
+if [ "$CHANGED" != "$PACKAGE_DIR/package.json" ]; then
+  printf 'ERROR: %s must only change %s. It changes:\n' "$RELEASE_SUBJECT" "$PACKAGE_DIR/package.json" >&2
+  printf '%s\n' "$CHANGED" | sed 's/^/  /' >&2
+  exit 1
+fi
+say "  ${RELEASE_COMMIT:0:7} is $RELEASE_SUBJECT"
+say "  it changes only $PACKAGE_DIR/package.json"
 
 say ''
 say 'Checking npm'
@@ -98,18 +130,29 @@ say "  the tag resolves to $PACKAGE_DIR"
 
 say ''
 say "Building and testing $NAME"
-(cd "$PACKAGE_DIR" && pnpm install --frozen-lockfile && pnpm run build && pnpm test) || die "The build or tests failed. Fix them before releasing."
+PACK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dsh-release.XXXXXX")
+WORKTREE=''
+cleanup_release() {
+  rm -f -- "${PACK_DIR:?}"/*.tgz
+  rmdir -- "$PACK_DIR" || true
+  if [ -n "$WORKTREE" ] && [ -d "$WORKTREE" ]; then
+    git worktree remove --force "$WORKTREE" || true
+  fi
+}
+trap cleanup_release EXIT
+SOURCE_DIR=$ROOT
+if [ "$RELEASE_COMMIT" != "$(git rev-parse HEAD)" ]; then
+  WORKTREE=$(mktemp -d "${TMPDIR:-/tmp}/dsh-release-tree.XXXXXX")/tree
+  git worktree add --detach --quiet "$WORKTREE" "$RELEASE_COMMIT" || die "Could not check out $RELEASE_COMMIT."
+  SOURCE_DIR=$WORKTREE
+  say "  checked out $RELEASE_COMMIT in a temporary worktree"
+fi
+(cd "$SOURCE_DIR/$PACKAGE_DIR" && pnpm install --frozen-lockfile && pnpm run build && pnpm test) || die "The build or tests failed. Fix them before releasing."
 say "  build and tests passed"
 
 say ''
 say "Packing $NAME for the release"
-PACK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dsh-release.XXXXXX")
-cleanup_package() {
-  rm -f -- "${PACK_DIR:?}"/*.tgz
-  rmdir -- "$PACK_DIR"
-}
-trap cleanup_package EXIT
-(cd "$PACKAGE_DIR" && npm pack --pack-destination "$PACK_DIR") || die "Could not pack $NAME."
+(cd "$SOURCE_DIR/$PACKAGE_DIR" && npm pack --pack-destination "$PACK_DIR") || die "Could not pack $NAME."
 ASSETS=("$PACK_DIR"/*.tgz)
 [ "${#ASSETS[@]}" -eq 1 ] && [ -s "${ASSETS[0]}" ] || die "Expected one nonempty npm tarball."
 say "  package asset: ${ASSETS[0]##*/}"
@@ -120,7 +163,7 @@ PREV_TAG=$(git tag --list "$NAME@*" --sort=-v:refname | head -n 1 || true)
 CREATE=(
   gh release create "$TAG" "${ASSETS[0]}"
   --draft
-  --target "$(git rev-parse HEAD)"
+  --target "$RELEASE_COMMIT"
   --title "$NAME v$VERSION"
   --generate-notes
 )
