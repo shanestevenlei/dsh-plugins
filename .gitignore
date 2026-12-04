@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 /plugins/dsh-workspace-pins/index.js
 /plugins/dsh-workspace-pins/client.js
+/plugins/dsh-panel-grid/*.tgz
+/plugins/dsh-panel-grid/index.js
+/plugins/dsh-panel-grid/client.js
+/packages/*/dist

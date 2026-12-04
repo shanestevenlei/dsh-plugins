@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Grade de painéis",
+    "description": "Organiza os atalhos de painéis acima dos espaços de trabalho em uma grade de ícones com colunas ajustáveis, ajuste automático, ordem manual e prévia ao vivo."
+  },
+  "messages": {
+    "title": "Grade de painéis",
+    "mode": "Exibição",
+    "icons": "Somente ícones",
+    "list": "Ícones e rótulos",
+    "columns": "Ícones por linha",
+    "tiling": "Ajuste automático",
+    "sort": "Ordenação",
+    "auto": "Automática",
+    "manual": "Manual",
+    "preview": "Prévia",
+    "more": "Mais",
+    "constraint": "A barra lateral está estreita: {count} por linha no momento.",
+    "autoFit": "Ajuste automático: {count} por linha com a largura atual da barra lateral.",
+    "order": "Ordem dos atalhos",
+    "instructions": "Arraste a alça ou use as setas para reordenar os atalhos.",
+    "hidden": "Em «Mais»",
+    "noVisible": "Nenhum atalho visível na barra lateral.",
+    "noPanels": "Nenhum atalho para reordenar.",
+    "up": "Mover {label} para cima",
+    "down": "Mover {label} para baixo",
+    "handle": "Mover {label}",
+    "moved": "{label} foi para a posição {position} de {total}.",
+    "reset": "Restaurar padrões",
+    "cancel": "Cancelar",
+    "resetPrompt": "Restaura somente ícones, 4 ícones por linha e ordenação automática. Sua ordem manual será apagada.",
+    "resetDone": "Configurações padrão restauradas."
+  }
+}

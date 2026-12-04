@@ -1,0 +1,33 @@
+{
+  "name": "dsh-plugin-i18n",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared TypeScript dictionaries and host locale registration for DeepSeek Harness plugins.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  }
+}

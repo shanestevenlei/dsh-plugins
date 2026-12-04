@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Cuadrícula de paneles",
+    "description": "Ordena los accesos a paneles sobre los espacios de trabajo en una cuadrícula de iconos con columnas ajustables, ajuste automático, orden manual y vista previa en vivo."
+  },
+  "messages": {
+    "title": "Cuadrícula de paneles",
+    "mode": "Visualización",
+    "icons": "Solo iconos",
+    "list": "Iconos y etiquetas",
+    "columns": "Iconos por fila",
+    "tiling": "Ajuste automático",
+    "sort": "Orden",
+    "auto": "Automático",
+    "manual": "Manual",
+    "preview": "Vista previa",
+    "more": "Más",
+    "constraint": "La barra lateral es estrecha: ahora se muestran {count} por fila.",
+    "autoFit": "Ajuste automático: {count} por fila con el ancho actual de la barra lateral.",
+    "order": "Orden de los accesos",
+    "instructions": "Arrastra el asa o usa los botones de flecha para reordenar los accesos.",
+    "hidden": "En «Más»",
+    "noVisible": "No hay accesos visibles en la barra lateral.",
+    "noPanels": "No hay accesos que reordenar.",
+    "up": "Subir {label}",
+    "down": "Bajar {label}",
+    "handle": "Mover {label}",
+    "moved": "{label} pasó a la posición {position} de {total}.",
+    "reset": "Restaurar valores predeterminados",
+    "cancel": "Cancelar",
+    "resetPrompt": "Restaura solo iconos, 4 iconos por fila y el orden automático. Se borrará tu orden manual.",
+    "resetDone": "Se restauraron los valores predeterminados."
+  }
+}

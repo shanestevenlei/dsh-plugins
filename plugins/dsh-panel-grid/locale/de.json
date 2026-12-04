@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Panel-Raster",
+    "description": "Ordnet die Panel-Verknüpfungen über den Arbeitsbereichen in einem Raster mit einstellbarer Spaltenzahl an – mit automatischer Anordnung, manueller Sortierung und Live-Vorschau."
+  },
+  "messages": {
+    "title": "Panel-Raster",
+    "mode": "Anzeige",
+    "icons": "Nur Symbole",
+    "list": "Symbole und Beschriftungen",
+    "columns": "Symbole pro Zeile",
+    "tiling": "Automatisch anordnen",
+    "sort": "Sortierung",
+    "auto": "Automatisch",
+    "manual": "Manuell",
+    "preview": "Vorschau",
+    "more": "Mehr",
+    "constraint": "Die Seitenleiste ist schmal: derzeit {count} pro Zeile.",
+    "autoFit": "Automatisch: bei der aktuellen Breite der Seitenleiste {count} pro Zeile.",
+    "order": "Reihenfolge der Verknüpfungen",
+    "instructions": "Ziehe am Griff oder nutze die Pfeiltasten, um Verknüpfungen umzusortieren.",
+    "hidden": "Unter „Mehr“",
+    "noVisible": "In der Seitenleiste sind keine Verknüpfungen sichtbar.",
+    "noPanels": "Keine Verknüpfungen zum Umsortieren.",
+    "up": "{label} nach oben",
+    "down": "{label} nach unten",
+    "handle": "{label} verschieben",
+    "moved": "{label} ist jetzt an Position {position} von {total}.",
+    "reset": "Standard wiederherstellen",
+    "cancel": "Abbrechen",
+    "resetPrompt": "Nur Symbole, 4 Symbole pro Zeile und automatische Sortierung wiederherstellen. Die manuelle Reihenfolge wird gelöscht.",
+    "resetDone": "Standardeinstellungen wiederhergestellt."
+  }
+}

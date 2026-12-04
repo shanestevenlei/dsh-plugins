@@ -1,0 +1,64 @@
+{
+  "name": "dsh-panel-grid",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "把全局面板入口排成图标网格，设置存进配置档案",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanestevenlei/dsh-plugins.git",
+    "directory": "plugins/dsh-panel-grid"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.2 <0.3.0-0"
+  },
+  "main": "index.js",
+  "icon": "assets/icon.png",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "locale/*.json",
+    "assets/icon.png",
+    "assets/panel-grid.png",
+    "assets/panel-grid.en.png"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-linked-packages.mjs . && node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test model.test.mjs prefs.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "dsh-plugin-i18n": "link:../../packages/dsh-plugin-i18n",
+    "dsh-plugin-prefs": "link:../../packages/dsh-plugin-prefs",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.2.2-rc.2 <0.3.0-0"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

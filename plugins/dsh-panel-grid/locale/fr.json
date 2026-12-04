@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Grille de panneaux",
+    "description": "Dispose les raccourcis de panneaux au-dessus des espaces de travail dans une grille d’icônes à colonnes réglables, avec ajustement automatique, ordre manuel et aperçu en direct."
+  },
+  "messages": {
+    "title": "Grille de panneaux",
+    "mode": "Affichage",
+    "icons": "Icônes seules",
+    "list": "Icônes et libellés",
+    "columns": "Icônes par ligne",
+    "tiling": "Ajustement automatique",
+    "sort": "Tri",
+    "auto": "Automatique",
+    "manual": "Manuel",
+    "preview": "Aperçu",
+    "more": "Plus",
+    "constraint": "La barre latérale est étroite : {count} par ligne actuellement.",
+    "autoFit": "Ajustement automatique : {count} par ligne avec la largeur actuelle de la barre latérale.",
+    "order": "Ordre des raccourcis",
+    "instructions": "Faites glisser la poignée ou utilisez les flèches pour réorganiser les raccourcis.",
+    "hidden": "Dans « Plus »",
+    "noVisible": "Aucun raccourci n’est visible dans la barre latérale.",
+    "noPanels": "Aucun raccourci à réorganiser.",
+    "up": "Monter {label}",
+    "down": "Descendre {label}",
+    "handle": "Déplacer {label}",
+    "moved": "{label} est passé à la position {position} sur {total}.",
+    "reset": "Rétablir les valeurs par défaut",
+    "cancel": "Annuler",
+    "resetPrompt": "Rétablit les icônes seules, 4 icônes par ligne et le tri automatique. Votre ordre manuel sera effacé.",
+    "resetDone": "Paramètres par défaut rétablis."
+  }
+}

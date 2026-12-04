@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Panel grid",
+    "description": "Arrange panel shortcuts above Workspaces in an adjustable icon grid with auto fit, manual ordering and a live preview."
+  },
+  "messages": {
+    "title": "Panel grid",
+    "mode": "Display",
+    "icons": "Icons only",
+    "list": "Icons and labels",
+    "columns": "Icons per row",
+    "tiling": "Auto fit",
+    "sort": "Sort order",
+    "auto": "Automatic",
+    "manual": "Manual",
+    "preview": "Preview",
+    "more": "More",
+    "constraint": "The sidebar is narrow: {count} per row right now.",
+    "autoFit": "Auto fit: {count} per row at the current sidebar width.",
+    "order": "Shortcut order",
+    "instructions": "Drag the handle or use the arrow buttons to reorder shortcuts.",
+    "hidden": "In More",
+    "noVisible": "No shortcuts are visible in the sidebar.",
+    "noPanels": "No shortcuts to reorder.",
+    "up": "Move “{label}” up",
+    "down": "Move “{label}” down",
+    "handle": "Reorder “{label}”",
+    "moved": "“{label}” moved to position {position} of {total}.",
+    "reset": "Restore defaults",
+    "cancel": "Cancel",
+    "resetPrompt": "Restore icons only, 4 icons per row, and automatic sorting. Your manual order will be cleared.",
+    "resetDone": "Default settings restored."
+  }
+}
