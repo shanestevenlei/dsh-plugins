@@ -101,7 +101,24 @@ jobs:
       - name: Confirm the published version
         if: steps.existing.outputs.present == 'false'
         working-directory: ${{ steps.plugin.outputs.dir }}
-        run: npm view "${{ steps.plugin.outputs.name }}@${{ steps.plugin.outputs.version }}" version
+        env:
+          PACKAGE_NAME: ${{ steps.plugin.outputs.name }}
+          PACKAGE_VERSION: ${{ steps.plugin.outputs.version }}
+        run: |
+          # The registry may accept a publish before the version is visible to npm view.
+          for attempt in {1..9}; do
+            if version=$(npm view "$PACKAGE_NAME@$PACKAGE_VERSION" version --prefer-online) &&
+                [ "$version" = "$PACKAGE_VERSION" ]; then
+              echo "Confirmed $PACKAGE_NAME@$PACKAGE_VERSION on npm."
+              exit 0
+            fi
+            if [ "$attempt" -lt 9 ]; then
+              echo "Attempt $attempt of 9 did not confirm the version. Retrying in 15 seconds."
+              sleep 15
+            fi
+          done
+          echo "::error::Could not confirm $PACKAGE_NAME@$PACKAGE_VERSION on npm after 9 attempts."
+          exit 1
 
       - name: Summarize
         run: |
