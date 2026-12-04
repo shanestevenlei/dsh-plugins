@@ -1,6 +1,6 @@
 {
   "name": "dsh-panel-grid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "把全局面板入口排成图标网格，设置存进配置档案",
   "repository": {
