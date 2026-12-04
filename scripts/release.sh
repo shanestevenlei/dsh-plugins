@@ -35,14 +35,14 @@ usage() {
   exit "${1:-0}"
 }
 
-for arg in "$@"; do
-  case "$arg" in
-    --publish) PUBLISH=true ;;
-    --dry-run) DRY_RUN=true ;;
-    --target) [ -n "${2:-}" ] || die "--target needs a commit"; TARGET="$2"; shift ;;
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --publish) PUBLISH=true; shift ;;
+    --dry-run) DRY_RUN=true; shift ;;
+    --target) [ -n "${2:-}" ] || die "--target needs a commit"; TARGET="$2"; shift 2 ;;
     -h|--help) usage 0 ;;
-    -*) die "Unknown option: $arg" ;;
-    *) [ -z "$PACKAGE" ] || die "Unexpected argument: $arg"; PACKAGE="$arg" ;;
+    -*) die "Unknown option: $1" ;;
+    *) [ -z "$PACKAGE" ] || die "Unexpected argument: $1"; PACKAGE="$1"; shift ;;
   esac
 done
 
