@@ -32,7 +32,7 @@
     "assets/panel-grid.en.png"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-linked-packages.mjs . && node build.mjs",
+    "build": "node build.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test model.test.mjs prefs.test.mjs",
     "prepack": "pnpm run build"
@@ -40,8 +40,8 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
-    "dsh-plugin-i18n": "link:../../packages/dsh-plugin-i18n",
-    "dsh-plugin-prefs": "link:../../packages/dsh-plugin-prefs",
+    "dsh-plugin-i18n": "^0.1.0",
+    "dsh-plugin-prefs": "^0.1.0",
     "esbuild": "0.28.2",
     "typescript": "6.0.3"
   },
