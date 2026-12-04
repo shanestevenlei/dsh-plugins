@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Creates the GitHub Release for one plugin, and optionally publishes it so the
+# Creates the GitHub Release for one package, and optionally publishes it so the
 # publish-plugin workflow ships that version to npm.
 #
-#   scripts/release.sh <plugin-name>            # create a draft release and stop
-#   scripts/release.sh <plugin-name> --publish  # create the release and publish it now
-#   scripts/release.sh <plugin-name> --dry-run  # run every check, change nothing
+#   scripts/release.sh <package-name>            # create a draft release and stop
+#   scripts/release.sh <package-name> --publish  # create the release and publish it now
+#   scripts/release.sh <package-name> --dry-run  # run every check, change nothing
 #
-# The version comes from plugins/<plugin-name>/package.json. Nothing here publishes to
-# npm directly; npm publishing happens in GitHub Actions from the published release.
+# The version comes from plugins/<package-name>/package.json or
+# packages/<package-name>/package.json. Nothing here publishes to npm directly;
+# npm publishing happens in GitHub Actions from the published release.
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
-PLUGIN=''
+PACKAGE=''
 PUBLISH=false
 DRY_RUN=false
 
@@ -38,29 +39,32 @@ for arg in "$@"; do
     --dry-run) DRY_RUN=true ;;
     -h|--help) usage 0 ;;
     -*) die "Unknown option: $arg" ;;
-    *) [ -z "$PLUGIN" ] || die "Unexpected argument: $arg"; PLUGIN="$arg" ;;
+    *) [ -z "$PACKAGE" ] || die "Unexpected argument: $arg"; PACKAGE="$arg" ;;
   esac
 done
 
-[ -n "$PLUGIN" ] || usage 1
+[ -n "$PACKAGE" ] || usage 1
 
 manifest_field() {
   node -e 'const fs=require("fs");const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.stdout.write(String(m[process.argv[2]] ?? ""))' "$1" "$2"
 }
 
-PLUGIN_DIR="plugins/$PLUGIN"
-[ -f "$PLUGIN_DIR/package.json" ] || die "No $PLUGIN_DIR/package.json. List plugins with: ls plugins"
+PACKAGE_DIR=''
+for candidate in "plugins/$PACKAGE" "packages/$PACKAGE"; do
+  if [ -f "$candidate/package.json" ]; then PACKAGE_DIR="$candidate"; break; fi
+done
+[ -n "$PACKAGE_DIR" ] || die "No package.json for \"$PACKAGE\". List packages with: ls plugins packages"
 
-NAME=$(manifest_field "$PLUGIN_DIR/package.json" name)
-VERSION=$(manifest_field "$PLUGIN_DIR/package.json" version)
-[ -n "$NAME" ] || die "$PLUGIN_DIR/package.json has no name"
-[ -n "$VERSION" ] || die "$PLUGIN_DIR/package.json has no version"
-[ "$NAME" = "$PLUGIN" ] || die "$PLUGIN_DIR/package.json is named \"$NAME\"; run the script with that name."
+NAME=$(manifest_field "$PACKAGE_DIR/package.json" name)
+VERSION=$(manifest_field "$PACKAGE_DIR/package.json" version)
+[ -n "$NAME" ] || die "$PACKAGE_DIR/package.json has no name"
+[ -n "$VERSION" ] || die "$PACKAGE_DIR/package.json has no version"
+[ "$NAME" = "$PACKAGE" ] || die "$PACKAGE_DIR/package.json is named \"$NAME\"; run the script with that name."
 
 TAG="$NAME@$VERSION"
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
-say "Plugin:  $NAME"
+say "Package: $NAME"
 say "Version: $VERSION"
 say "Tag:     $TAG"
 say "Branch:  $BRANCH"
@@ -89,12 +93,12 @@ say 'Checking npm'
 PUBLISHED=$(npm view "$NAME@$VERSION" version 2>/dev/null || true)
 [ -z "$PUBLISHED" ] || die "$NAME@$VERSION is already on npm."
 say "  $NAME@$VERSION is not published yet"
-node scripts/resolve-plugin.mjs "$TAG" >/dev/null || die "The tag does not resolve to this package; check package.json name and version."
-say "  the tag resolves to $PLUGIN_DIR"
+node scripts/resolve-package.mjs "$TAG" >/dev/null || die "The tag does not resolve to this package; check package.json name and version."
+say "  the tag resolves to $PACKAGE_DIR"
 
 say ''
 say "Building and testing $NAME"
-(cd "$PLUGIN_DIR" && pnpm install --frozen-lockfile && pnpm run build && pnpm test) || die "The build or tests failed. Fix them before releasing."
+(cd "$PACKAGE_DIR" && pnpm install --frozen-lockfile && pnpm run build && pnpm test) || die "The build or tests failed. Fix them before releasing."
 say "  build and tests passed"
 
 say ''

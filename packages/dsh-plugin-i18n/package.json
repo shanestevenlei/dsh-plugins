@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Shared TypeScript dictionaries and host locale registration for DeepSeek Harness plugins.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanestevenlei/dsh-plugins.git",
+    "directory": "packages/dsh-plugin-i18n"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

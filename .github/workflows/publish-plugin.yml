@@ -1,7 +1,8 @@
-name: Publish plugin to npm
+name: Publish package to npm
 
-# One workflow for every plugin in this repository.
-# 一个 GitHub Release 发布一个插件：标签形如 <plugin-name>@<version>。
+# One workflow for every package in this repository: the DSH plugins under plugins/
+# and the shared libraries they build against under packages/.
+# 一个 GitHub Release 发布一个包：标签形如 <package-name>@<version>。
 # Publishing the release (not pushing the tag, not saving a draft) is what starts this run.
 # 只有发布 Release 才会触发；推送标签或保存草稿都不会。
 
@@ -41,7 +42,9 @@ jobs:
           # registry-url is intentionally omitted: writing an empty _authToken to .npmrc
           # breaks the OIDC exchange used by trusted publishing. npm defaults to npmjs.org.
           cache: pnpm
-          cache-dependency-path: plugins/*/pnpm-lock.yaml
+          cache-dependency-path: |
+            plugins/*/pnpm-lock.yaml
+            packages/*/pnpm-lock.yaml
 
       - name: Require npm 11.5.1 or newer
         run: |
@@ -56,9 +59,9 @@ jobs:
             }
           ' "$(npm --version)"
 
-      - name: Resolve the plugin package
+      - name: Resolve the released package
         id: plugin
-        run: node scripts/resolve-plugin.mjs "${{ github.event.release.tag_name }}"
+        run: node scripts/resolve-package.mjs "${{ github.event.release.tag_name }}"
 
       - name: Install dependencies
         working-directory: ${{ steps.plugin.outputs.dir }}
@@ -76,7 +79,7 @@ jobs:
         working-directory: ${{ steps.plugin.outputs.dir }}
         run: npm pack --dry-run
 
-      # The first version of every plugin is published by hand, so its Release
+      # The first version of every package is published by hand, so its Release
       # must not turn into a failed duplicate publish.
       - name: Check whether this version is already on npm
         id: existing

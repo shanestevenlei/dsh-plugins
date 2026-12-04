@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Shared preference storage for DeepSeek Harness plugins: profile-backed, versioned, cache-first.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanestevenlei/dsh-plugins.git",
+    "directory": "packages/dsh-plugin-prefs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
