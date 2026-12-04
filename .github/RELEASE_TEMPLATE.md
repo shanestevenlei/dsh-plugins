@@ -1,8 +1,8 @@
 <!--
 Create one GitHub Release per plugin version. Copy the sections below into the release body.
 每个插件版本创建一条 GitHub Release。把以下章节复制到 Release 正文。
-`scripts/release.sh '<plugin>'` already creates the draft release and its notes; add these sections to that draft.
-`scripts/release.sh '<plugin>'` 已会生成草稿 Release 与自动说明，审阅时把这些章节补进草稿即可。
+`scripts/release.sh '<package>'` creates a draft with generated notes and attaches that package's `.tgz`. Add the sections below to the draft.
+`scripts/release.sh '<包名>'` 会创建草稿和自动说明，并附上该包的 `.tgz`。审阅时把以下章节补进草稿。
 
 Title / 标题: <plugin-name> v<version>
 Tag / 标签: <plugin-name>@<version> (for example / 例如 dsh-workspace-pins@0.1.0)
@@ -17,6 +17,14 @@ Add an installation command only after confirming that this version is available
 ## Changes / 更新内容
 
 <!-- Summarize user-visible changes. / 概述用户能感知的变化。 -->
+
+## Package download / 包下载
+
+<!-- Replace <package> and <version> with the values for this release. / 替换为本次发布的包名和版本。 -->
+
+Download `<package>-<version>.tgz` from **Assets** for the installable package. GitHub generates the **Source code** ZIP and tar.gz from the entire repository at the release tag.
+
+在 **Assets** 中下载 `<包名>-<版本>.tgz` 即可获取可安装的包。GitHub 根据发版标签生成的 **Source code** ZIP 和 tar.gz 包含整个仓库。
 
 ## Installation / 安装
 

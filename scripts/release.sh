@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Creates the GitHub Release for one package, and optionally publishes it so the
-# publish-plugin workflow ships that version to npm.
+# Creates the GitHub Release for one package with its npm tarball attached,
+# and optionally publishes it so the publish-plugin workflow ships it to npm.
 #
 #   scripts/release.sh <package-name>            # create a draft release and stop
 #   scripts/release.sh <package-name> --publish  # create the release and publish it now
-#   scripts/release.sh <package-name> --dry-run  # run every check, change nothing
+#   scripts/release.sh <package-name> --dry-run  # check and pack without creating a release
 #
 # The version comes from plugins/<package-name>/package.json or
 # packages/<package-name>/package.json. Nothing here publishes to npm directly;
@@ -102,10 +102,23 @@ say "Building and testing $NAME"
 say "  build and tests passed"
 
 say ''
+say "Packing $NAME for the release"
+PACK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dsh-release.XXXXXX")
+cleanup_package() {
+  rm -f -- "${PACK_DIR:?}"/*.tgz
+  rmdir -- "$PACK_DIR"
+}
+trap cleanup_package EXIT
+(cd "$PACKAGE_DIR" && npm pack --pack-destination "$PACK_DIR") || die "Could not pack $NAME."
+ASSETS=("$PACK_DIR"/*.tgz)
+[ "${#ASSETS[@]}" -eq 1 ] && [ -s "${ASSETS[0]}" ] || die "Expected one nonempty npm tarball."
+say "  package asset: ${ASSETS[0]##*/}"
+
+say ''
 say "Creating draft release $TAG"
 PREV_TAG=$(git tag --list "$NAME@*" --sort=-v:refname | head -n 1 || true)
 CREATE=(
-  gh release create "$TAG"
+  gh release create "$TAG" "${ASSETS[0]}"
   --draft
   --target "$(git rev-parse HEAD)"
   --title "$NAME v$VERSION"
