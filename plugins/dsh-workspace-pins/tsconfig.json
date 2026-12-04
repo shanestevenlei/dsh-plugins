@@ -2,13 +2,18 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ES2022",
-    "moduleDetection": "legacy",
-    "lib": ["ES2022", "DOM"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "types": [],
     "strict": true,
-    "noEmitOnError": true,
-    "rootDir": "src",
-    "outDir": "."
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
-  "files": ["src/index.ts", "src/client.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

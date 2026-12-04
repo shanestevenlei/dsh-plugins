@@ -20,6 +20,7 @@ export interface ConfigFormLike {
   getSnapshot(): {
     readonly status: 'loading' | 'ready' | 'unavailable' | string
     readonly value: unknown
+    readonly user?: unknown
     readonly writable: boolean
   }
   subscribe(listener: () => void): () => void

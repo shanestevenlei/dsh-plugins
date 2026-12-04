@@ -1,8 +1,7 @@
-/**
- * Host entry for Cordis plugin registration. The client bundle manages pins
- * and calls the host workspace service to update the registry order.
- */
+import { definePrefs } from 'dsh-plugin-prefs/server'
+import { PIN_FIELDS, PIN_NAMESPACE } from './prefs.ts'
 
-export const name = 'dsh-workspace-pins'
+export const name = PIN_NAMESPACE
+export const Config = definePrefs(PIN_FIELDS)
 
 export function apply() {}

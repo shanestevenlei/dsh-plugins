@@ -15,12 +15,14 @@
   "main": "index.js",
   "icon": "assets/icon.png",
   "scripts": {
-    "build": "tsc -p tsconfig.json && terser index.js --module --compress --mangle --output index.js && node bundle-client.mjs",
+    "build": "tsc -p tsconfig.json && node build.mjs",
     "test": "node --test smoke.test.mjs",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
-    "terser": "5.51.4",
+    "dsh-plugin-i18n": "^0.1.0",
+    "dsh-plugin-prefs": "^0.1.0",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3"
   },
   "exports": {
@@ -52,7 +54,8 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-client-locale"
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
   },

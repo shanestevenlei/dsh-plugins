@@ -40,6 +40,8 @@ const artifact = new URL(manifest.exports['./client'], import.meta.url)
 runInNewContext(readFileSync(artifact, 'utf8'), {
   window: { __ModuleLoader__: { load(entry) { registration = entry } } },
   localStorage,
+  setTimeout,
+  clearTimeout,
   document,
   CSS: { escape: value => value },
 }, { filename: artifact.pathname })
@@ -79,7 +81,37 @@ function makeWorkspaces(ids) {
   }
 }
 
-function makeContext(workspaces, { nativeMenu = true } = {}) {
+const legacyKey = 'dsh-workspace-pins.ids.v1'
+
+function makeForm(initialUser = {}, status = 'ready') {
+  const subscribers = new Set()
+  const form = {
+    user: initialUser,
+    status,
+    getSnapshot: () => ({
+      status: form.status,
+      writable: true,
+      user: form.user,
+      value: { schemaVersion: 1, pinnedIds: [], ...form.user },
+    }),
+    subscribe(listener) {
+      subscribers.add(listener)
+      return () => subscribers.delete(listener)
+    },
+    ready() {
+      form.status = 'ready'
+      for (const listener of subscribers) listener()
+    },
+    async mutate(ops) {
+      for (const { path: [key], value } of ops) form.user[key] = structuredClone(value)
+      form.ready()
+      return true
+    },
+  }
+  return form
+}
+
+function makeContext(workspaces, { nativeMenu = true, form = makeForm() } = {}) {
   const registrations = []
   const listeners = new Set()
   const dictionaries = new Map()
@@ -108,6 +140,7 @@ function makeContext(workspaces, { nativeMenu = true } = {}) {
       },
     },
     workspaces,
+    configForms: { get: () => form },
     contextMenus: {
       register(input) {
         registrations.push(input)
@@ -275,5 +308,43 @@ test('the browser bundle registers all eight JSON message dictionaries', () => {
 
 test('plugin declares its service dependencies', () => {
   assert.equal(name, 'dsh-workspace-pins')
-  assert.deepEqual(Array.from(inject), ['workspaces', 'locale'])
+  assert.deepEqual(Array.from(inject), ['workspaces', 'locale', 'configForms'])
+})
+
+
+test('imports legacy pins in order after the profile loads', async () => {
+  storage.clear()
+  storage.set(legacyKey, JSON.stringify(['c', 'b', 'c', false]))
+  const form = makeForm({}, 'loading')
+  const workspaces = makeWorkspaces(['a', 'b', 'c'])
+  apply(makeContext(workspaces, { form }))
+  await settle()
+  assert.deepEqual(workspaces.order(), ['a', 'b', 'c'])
+  form.ready()
+  await settle()
+  assert.deepEqual(workspaces.order(), ['c', 'b', 'a'])
+  assert.deepEqual(form.user, { pinnedIds: ['c', 'b'], schemaVersion: 1 })
+  assert.equal(storage.has(legacyKey), false)
+})
+
+test('restores profile pins in a browser with empty local storage', async () => {
+  storage.clear()
+  const form = makeForm()
+  const first = makeContext(makeWorkspaces(['a', 'b']), { form })
+  apply(first)
+  await first.registrations[0].resolve({ workspaceId: 'b', displayTitle: 'b' })[0].run()
+  storage.clear()
+  const workspaces = makeWorkspaces(['a', 'b'])
+  apply(makeContext(workspaces, { form }))
+  await settle()
+  assert.deepEqual(workspaces.order(), ['b', 'a'])
+})
+
+test('an already migrated profile ignores stale legacy pins on a different origin', async () => {
+  storage.clear()
+  storage.set(legacyKey, JSON.stringify(['b']))
+  const workspaces = makeWorkspaces(['a', 'b'])
+  apply(makeContext(workspaces, { form: makeForm({ schemaVersion: 1 }) }))
+  await settle()
+  assert.deepEqual(workspaces.order(), ['a', 'b'])
 })

@@ -17,6 +17,8 @@ In the screenshot, **Product Planning** is pinned, so it comes first among its s
 
 You can pin multiple sibling folders. The most recently pinned folder appears first. A nested folder stays under its parent, and newly added siblings appear below pinned folders.
 
+Pins are saved in your DSH profile. After upgrading, open the browser or desktop client where you originally pinned the folders to import them into that profile. Once imported, the pins survive clearing browser data or changing the Web port.
+
 ## Installation
 
 Once the plugin is published to npm, you can install it by package name.
