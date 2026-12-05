@@ -1,0 +1,65 @@
+{
+  "name": "dsh-glint",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DSH 侧栏收起时的浮动菜单与快捷浮层",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanestevenlei/dsh-plugins.git",
+    "directory": "plugins/dsh-glint"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.2 <0.3.0-0"
+  },
+  "main": "index.js",
+  "icon": "assets/icon.png",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "locale/*.json",
+    "assets/icon.png",
+    "assets/session-menu.png",
+    "assets/workspaces.png"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test *.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "dsh-plugin-i18n": "^0.1.0",
+    "dsh-plugin-prefs": "^0.1.0",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.2.2-rc.2 <0.3.0-0"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

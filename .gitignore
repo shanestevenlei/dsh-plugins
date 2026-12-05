@@ -8,3 +8,6 @@ node_modules/
 /plugins/dsh-panel-grid/index.js
 /plugins/dsh-panel-grid/client.js
 /packages/*/dist
+/plugins/dsh-glint/*.tgz
+/plugins/dsh-glint/index.js
+/plugins/dsh-glint/client.js

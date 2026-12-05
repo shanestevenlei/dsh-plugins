@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: false
+minimumReleaseAgeExclude:
+  - dsh-plugin-i18n@0.1.0
+  - dsh-plugin-prefs@0.1.0
