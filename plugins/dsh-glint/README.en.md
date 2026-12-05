@@ -19,6 +19,8 @@ Use the ellipsis on a session row to rename or fork the session, copy its ID, ar
 
 ![Glint’s workspace list with the add workspace button and expanded session search](assets/workspaces.png)
 
+![Glint settings showing three menu styles and controls to show, hide, and reorder shortcuts](assets/preferences.png)
+
 ## Installation
 
 Requires DeepSeek Harness `>=0.2.2-rc.2 <0.3.0-0`.

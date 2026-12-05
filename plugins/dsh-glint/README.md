@@ -19,6 +19,8 @@ Glint 在 DeepSeek Harness 侧栏收起时显示浮动快捷入口。你可以�
 
 ![Glint 工作区列表，显示添加工作区按钮和展开的会话搜索框](assets/workspaces.png)
 
+![Glint 设置中的三种菜单形态、入口显隐和排序控件](assets/preferences.png)
+
 ## 安装
 
 需要 DeepSeek Harness `>=0.2.2-rc.2 <0.3.0-0`。

@@ -29,7 +29,8 @@
     "locale/*.json",
     "assets/icon.png",
     "assets/session-menu.png",
-    "assets/workspaces.png"
+    "assets/workspaces.png",
+    "assets/preferences.png"
   ],
   "scripts": {
     "build": "node build.mjs",
