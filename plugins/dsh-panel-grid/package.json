@@ -34,7 +34,7 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test model.test.mjs prefs.test.mjs",
+    "test": "node --test model.test.mjs prefs.test.mjs sidebar-css.test.mjs",
     "prepack": "pnpm run build"
   },
   "devDependencies": {

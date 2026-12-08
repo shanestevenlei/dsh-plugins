@@ -59,7 +59,8 @@ const CHILD_SEATS = [
 ];
 
 export const sidebarCss = `
-[data-dpg-grid] {
+/* Outrank the host's .panelList when its stylesheet loads later. */
+nav[data-dpg-grid] {
   display: grid;
   grid-template-columns: repeat(var(--dpg-columns), 36px);
   grid-auto-rows: 36px;
