@@ -4,6 +4,14 @@
 
 DeepSeek Harness 插件集合，每个插件位于 `plugins/` 下自己的目录，独立发布与安装。
 
+## 在 DSH 中添加插件索引
+
+在 DSH 的「插件 → 发现 → 添加索引源」中粘贴下方地址，即可浏览插件并从 npm 安装。若未显示「发现」，请先在「实验性插件」中启用「自定义插件索引」。
+
+```text
+https://raw.githubusercontent.com/shanestevenlei/dsh-plugins/main/index.json
+```
+
 ## 插件
 
 | 插件 | 说明 |

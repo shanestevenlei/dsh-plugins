@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-plugins",
+    "zh": "dsh-plugins 插件集"
+  },
+  "plugins": [
+    {
+      "name": "dsh-glint",
+      "description": {
+        "en": "A draggable launcher for workspaces, sessions, panels, and account actions when the sidebar is collapsed.",
+        "zh": "侧栏收起后提供可拖动的浮动入口，用于打开工作区、会话、面板与账号操作。"
+      },
+      "icon": "plugins/dsh-glint/assets/icon.png",
+      "repository": {
+        "url": "https://github.com/shanestevenlei/dsh-plugins",
+        "directory": "plugins/dsh-glint"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1796440488,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.2-rc.2 <0.3.0-0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-panel-grid",
+      "description": {
+        "en": "Arrange global panel shortcuts in a configurable icon grid with automatic tiling, manual ordering, and a live preview.",
+        "zh": "把全局面板入口排成可调列数的图标网格，支持自动平铺、手动排序和实时预览。"
+      },
+      "icon": "plugins/dsh-panel-grid/assets/icon.png",
+      "repository": {
+        "url": "https://github.com/shanestevenlei/dsh-plugins",
+        "directory": "plugins/dsh-panel-grid"
+      },
+      "versions": [
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1796704564,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.2-rc.2 <0.3.0-0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-workspace-pins",
+      "description": {
+        "en": "Pin frequently used workspace folders to the top of the sidebar.",
+        "zh": "把常用的工作区目录置顶到左侧栏。"
+      },
+      "icon": "plugins/dsh-workspace-pins/assets/icon.png",
+      "repository": {
+        "url": "https://github.com/shanestevenlei/dsh-plugins",
+        "directory": "plugins/dsh-workspace-pins"
+      },
+      "versions": [
+        {
+          "version": "0.1.1",
+          "publishTimestamp": 1796371954,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0-rc.1 <0.3.0-0" }
+        }
+      ]
+    }
+  ]
+}

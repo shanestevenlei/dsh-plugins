@@ -4,6 +4,14 @@
 
 A collection of DeepSeek Harness plugins. Each plugin has its own directory under `plugins/` and is released and installed independently.
 
+## Add the plugin index to DSH
+
+In DSH, go to **Plugins → Discover → Add index source** and paste the URL below to browse the plugins and install them from npm. If **Discover** is missing, enable **Custom plugin indexes** under **Experimental plugins** first.
+
+```text
+https://raw.githubusercontent.com/shanestevenlei/dsh-plugins/main/index.json
+```
+
 ## Plugins
 
 | Plugin | Description |
